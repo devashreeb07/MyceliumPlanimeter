@@ -58,75 +58,7 @@ Complete all **five progressively challenging subterranean levels** by enclosing
 
 ---
 
-## 7. Project Folder Structure
-
-```text
-hyphae-underground-territory/
-├── index.html
-├── README.md
-├── LICENSE
-├── .gitignore
-├── css/
-│   ├── style.css
-│   └── responsive.css
-├── js/
-│   ├── main.js          # Application bootstrap
-│   ├── game.js          # Core game loop, state machine & orchestration
-│   ├── grid.js          # 2D grid cells, hyphae network graph & rendering
-│   ├── player.js        # Boundary wheel movement & visual interpolation
-│   ├── territory.js     # Trace stack, Shoelace area & enclosure validation
-│   ├── barriers.js      # Red / Amber / Cyan barrier phase controller
-│   ├── obstacles.js     # Stationary & patrolling dormant spore dead-ends
-│   ├── collision.js     # Wheel, trace-line & barrier collision checks
-│   ├── levels.js        # Centralized configurations for Levels 1–5
-│   ├── controls.js      # Keyboard & mouse input handling
-│   ├── particles.js     # Cavern backdrop, mushrooms & spore particles
-│   ├── scoring.js       # Score calculation, bonuses & penalties
-│   ├── storage.js       # localStorage progress & settings persistence
-│   ├── ui.js            # Screen overlays, level select & HUD updates
-│   └── audio.js         # Procedural Web Audio sound effects
-├── assets/
-│   ├── images/
-│   │   └── hyphae-emblem.svg
-│   ├── audio/
-│   └── sprites/
-│       └── planimeter-wheel.svg
-└── screenshots/
-    ├── main-menu.png
-    ├── level-select.png
-    ├── level-1-gameplay.png
-    ├── level-2-barriers-spores.png
-    └── level-complete.png
-```
-
----
-
-## 8. Installation & Local Running
-
-Because the project uses native ES6 JavaScript modules (`<script type="module">`), serve the directory over a local HTTP server (opening `index.html` directly via `file://` is blocked by browser CORS policy for ES modules).
-
-### Option A: Python Built-in Server
-```bash
-git clone https://github.com/<your-username>/hyphae-underground-territory.git
-cd hyphae-underground-territory
-python -m http.server 8080
-```
-Then open `http://localhost:8080` in your browser.
-
-### Option B: Node.js (`npx serve`)
-```bash
-npx serve .
-```
-
-### Deploying to GitHub Pages
-1. Push the repository to GitHub (`main` branch).
-2. Open **Repository Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, and click **Save**.
-4. All asset, CSS, and ES module paths are relative, so the site deploys cleanly out of the box.
-
----
-
-## 9. How to Play
+## 7. How to Play
 
 1. **Observe the Objective**: Check the HUD for the current **Target Area** (for example, `4` units) and total captured progress.
 2. **Navigate the Network**: Move your boundary wheel across glowing cyan hyphae connections to pick a starting junction.
@@ -138,7 +70,7 @@ npx serve .
 
 ---
 
-## 10. Keyboard and Mouse Controls
+## 8. Keyboard and Mouse Controls
 
 | Input | Action |
 | :--- | :--- |
@@ -153,7 +85,7 @@ npx serve .
 
 ---
 
-## 11. Screenshots
+## 9. Screenshots
 
 | Main Menu | Level Selection |
 | :---: | :---: |
@@ -169,7 +101,7 @@ npx serve .
 
 ---
 
-## 12. Game Rules
+## 10. Game Rules
 
 - **Valid Boundary**: Must be a closed cycle of at least 4 hyphae edges enclosing only `SAFE` (uncaptured, unblocked, unoccupied) cells.
 - **No Double Counting**: Enclosing any already-captured cell is rejected and penalizes 1 attempt.
@@ -182,15 +114,3 @@ npx serve .
 - **Failure Conditions**: Running out of **Attempts**, depleting **Energy** before completing objectives, or letting the **Countdown Timer** reach `0:00`.
 
 ---
-
-## 13. Future Enhancements
-
-- Custom level editor with shareable JSON grove codes
-- Colorblind accessibility patterns and customizable keybindings
-- Daily seeded subterranean challenge mode and global leaderboard export
-
----
-
-## 14. License
-
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.

@@ -45,6 +45,65 @@ export const LEVELS = [
       'Enclose exactly 4 cells (such as a 2×2 square). Step backward 1 node to undo if needed!',
       'Great! Now reposition and trace a separate 6-unit region without overlapping captured cells.'
     ]
+  },
+  {
+    id: 2,
+    number: 2,
+    title: 'The Spore Awakening',
+    difficulty: 'Hard',
+    description:
+      'Dormant spore dead-ends awaken and patrol the grove as chromatic barriers cycle through Cyan, Amber, and Red phases under strict time pressure.',
+    cols: 7,
+    rows: 5,
+    startNode: { x: 0, y: 2 },
+    objectives: [
+      { targetArea: 4, label: 'Enclose 4 units while timing CYAN barrier phases' },
+      { targetArea: 6, label: 'Enclose 6 additional units while evading spores' }
+    ],
+    energy: 44,
+    energyPerMove: 1,
+    energyRewardPerCapture: 6,
+    attempts: 3,
+    timeLimit: 120,
+    barriers: {
+      enabled: true,
+      durations: { CYAN: 5.0, AMBER: 2.0, RED: 3.0 },
+      amberPassable: true,
+      amberExtraEnergy: 1
+    },
+    blockedCells: [],
+    occupiedCells: [],
+    disconnectedEdges: [],
+    barrierEdges: [
+      { x1: 3, y1: 0, x2: 4, y2: 0, group: 'primary' },
+      { x1: 3, y1: 1, x2: 4, y2: 1, group: 'primary' },
+      { x1: 3, y1: 2, x2: 4, y2: 2, group: 'primary' },
+      { x1: 3, y1: 3, x2: 4, y2: 3, group: 'primary' },
+      { x1: 3, y1: 4, x2: 4, y2: 4, group: 'primary' },
+      { x1: 3, y1: 5, x2: 4, y2: 5, group: 'primary' }
+    ],
+    spores: [
+      {
+        id: 'l2-spore-top',
+        active: true,
+        waypoints: [
+          { x: 2, y: 1 },
+          { x: 5, y: 1 }
+        ],
+        speed: 0.9,
+        pauseDuration: 0.5
+      },
+      {
+        id: 'l2-spore-bot',
+        active: true,
+        waypoints: [
+          { x: 5, y: 4 },
+          { x: 2, y: 4 }
+        ],
+        speed: 0.85,
+        pauseDuration: 0.5
+      }
+    ]
   }
 ];
 

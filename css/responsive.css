@@ -1,27 +1,52 @@
-/* Responsive overrides — refined further in Phase 12/13 */
-@media (max-width: 900px) {
+/* Responsive layout overrides for desktop, tablet, and mobile viewports */
+@media (max-width: 1120px) {
   .gameplay-hud {
-    padding: 8px 10px;
+    padding: 6px 10px;
+    gap: 5px;
   }
 
   .hud-chip {
-    min-width: 60px;
-    padding: 4px 8px;
+    min-width: 54px;
+    padding: 4px 7px;
   }
 
   .hud-objective-chip {
-    min-width: 130px;
+    min-width: 120px;
+    max-width: 190px;
+  }
+
+  .hud-btn {
+    padding: 5px 9px;
+    font-size: 0.75rem;
   }
 }
 
-@media (max-width: 640px) {
-  .panel {
-    padding: 20px 16px;
+@media (max-width: 720px) {
+  .gameplay-hud {
+    justify-content: center;
+  }
+
+  .hud-objective-chip {
+    display: none;
   }
 
   .hud-footer {
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     text-align: center;
+    font-size: 0.7rem;
+    padding: 5px 8px;
+  }
+
+  .footer-hint {
+    display: none;
+  }
+
+  .panel {
+    padding: 20px 16px;
+  }
+
+  .level-cards-grid {
+    grid-template-columns: 1fr;
   }
 }

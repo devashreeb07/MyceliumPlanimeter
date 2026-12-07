@@ -106,18 +106,27 @@ export class Game {
     this.particles.resize(this.width, this.height);
 
     if (this.grid) {
-      const topInset = this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED ? 82 : 24;
-      const bottomInset = this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED ? 44 : 24;
+      const activeHud = this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED;
+      let topInset = 24;
+      let bottomInset = 24;
+      if (activeHud) {
+        const hudEl = document.getElementById('gameplay-hud');
+        const footerEl = document.getElementById('hud-footer');
+        const hudH = hudEl && !hudEl.classList.contains('hidden') ? hudEl.getBoundingClientRect().height : 64;
+        const footH = footerEl && !footerEl.classList.contains('hidden') ? footerEl.getBoundingClientRect().height : 36;
+        topInset = Math.max(68, Math.ceil(hudH) + 18);
+        bottomInset = Math.max(40, Math.ceil(footH) + 18);
+      }
       this.grid.computeLayout(this.width, this.height, topInset, bottomInset);
     }
   }
 
   setState(newState) {
     this.state = newState;
-    this.resizeCanvas();
     if (this.ui) {
       this.ui.syncState(newState);
     }
+    this.resizeCanvas();
   }
 
   startLevel(levelId) {

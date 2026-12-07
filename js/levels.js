@@ -254,6 +254,102 @@ export const LEVELS = [
         pauseDuration: 0.45
       }
     ]
+  },
+  {
+    id: 5,
+    number: 5,
+    title: 'The Heart of the Grove',
+    difficulty: 'Expert / Final',
+    description:
+      'The subterranean sanctum. Thread multiple interconnected hyphae vaults, outmaneuver four patrolling spore dead-ends, and enclose four sequential territories including a final 8-unit sanctuary.',
+    cols: 9,
+    rows: 7,
+    startNode: { x: 0, y: 3 },
+    objectives: [
+      { targetArea: 4, label: 'Enclose an outer 4-unit fungal chamber' },
+      { targetArea: 6, label: 'Enclose a 6-unit upper vault around chitin rock' },
+      { targetArea: 5, label: 'Enclose a 5-unit asymmetric mycelial bridge' },
+      { targetArea: 8, label: 'Final Pattern: Enclose an exact 8-unit sanctuary' }
+    ],
+    energy: 64,
+    energyPerMove: 1,
+    energyRewardPerCapture: 7,
+    attempts: 3,
+    timeLimit: 150,
+    barriers: {
+      enabled: true,
+      durations: { CYAN: 3.0, AMBER: 1.3, RED: 3.0 },
+      amberPassable: true,
+      amberExtraEnergy: 2
+    },
+    blockedCells: [
+      [2, 2],
+      [6, 2],
+      [4, 3],
+      [2, 5],
+      [6, 5]
+    ],
+    occupiedCells: [],
+    disconnectedEdges: [
+      [1, 0, 1, 1],
+      [7, 0, 7, 1],
+      [4, 0, 5, 0],
+      [4, 7, 5, 7],
+      [0, 4, 1, 4],
+      [8, 4, 9, 4]
+    ],
+    barrierEdges: [
+      { x1: 3, y1: 1, x2: 3, y2: 2, group: 'primary' },
+      { x1: 3, y1: 3, x2: 4, y2: 3, group: 'primary' },
+      { x1: 6, y1: 1, x2: 6, y2: 2, group: 'primary' },
+      { x1: 5, y1: 4, x2: 6, y2: 4, group: 'secondary' },
+      { x1: 4, y1: 5, x2: 4, y2: 6, group: 'secondary' },
+      { x1: 7, y1: 3, x2: 8, y2: 3, group: 'secondary' }
+    ],
+    spores: [
+      { id: 'l5-static-1', active: true, x: 0, y: 0 },
+      { id: 'l5-static-2', active: true, x: 9, y: 7 },
+      {
+        id: 'l5-move-1',
+        active: true,
+        waypoints: [
+          { x: 2, y: 1 },
+          { x: 2, y: 5 }
+        ],
+        speed: 1.2,
+        pauseDuration: 0.4
+      },
+      {
+        id: 'l5-move-2',
+        active: true,
+        waypoints: [
+          { x: 7, y: 5 },
+          { x: 7, y: 1 }
+        ],
+        speed: 1.2,
+        pauseDuration: 0.4
+      },
+      {
+        id: 'l5-move-3',
+        active: true,
+        waypoints: [
+          { x: 3, y: 4 },
+          { x: 6, y: 4 }
+        ],
+        speed: 1.1,
+        pauseDuration: 0.45
+      },
+      {
+        id: 'l5-move-4',
+        active: true,
+        waypoints: [
+          { x: 3, y: 6 },
+          { x: 6, y: 6 }
+        ],
+        speed: 1.05,
+        pauseDuration: 0.45
+      }
+    ]
   }
 ];
 

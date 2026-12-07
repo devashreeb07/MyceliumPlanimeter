@@ -58,6 +58,106 @@ export class Grid {
     this.edges.clear();
   }
 
+  /**
+   * Build the hyphae network graph for the grid.
+   * Starts with orthogonal edges unless customEdgesOnly is true,
+   * then removes disconnectedEdges and attaches barrier metadata.
+   */
+  buildHyphaeNetwork({
+    disconnectedEdges = [],
+    extraEdges = [],
+    customEdgesOnly = false,
+    barrierEdges = []
+  } = {}) {
+    this.edges.clear();
+    const disconnectedSet = new Set(
+      disconnectedEdges.map(([x1, y1, x2, y2]) => makeEdgeKey(x1, y1, x2, y2))
+    );
+
+    if (!customEdgesOnly) {
+      for (let y = 0; y <= this.rows; y++) {
+        for (let x = 0; x <= this.cols; x++) {
+          if (x < this.cols) {
+            const key = makeEdgeKey(x, y, x + 1, y);
+            if (!disconnectedSet.has(key)) {
+              this.edges.set(key, {
+                key,
+                a: { x, y },
+                b: { x: x + 1, y },
+                barrierGroup: null
+              });
+            }
+          }
+          if (y < this.rows) {
+            const key = makeEdgeKey(x, y, x, y + 1);
+            if (!disconnectedSet.has(key)) {
+              this.edges.set(key, {
+                key,
+                a: { x, y },
+                b: { x, y: y + 1 },
+                barrierGroup: null
+              });
+            }
+          }
+        }
+      }
+    }
+
+    for (const [x1, y1, x2, y2] of extraEdges) {
+      if (this.isNodeInBounds(x1, y1) && this.isNodeInBounds(x2, y2)) {
+        const key = makeEdgeKey(x1, y1, x2, y2);
+        if (!disconnectedSet.has(key)) {
+          this.edges.set(key, {
+            key,
+            a: { x: x1, y: y1 },
+            b: { x: x2, y: y2 },
+            barrierGroup: null
+          });
+        }
+      }
+    }
+
+    for (const b of barrierEdges) {
+      const key = makeEdgeKey(b.x1, b.y1, b.x2, b.y2);
+      const edge = this.edges.get(key);
+      if (edge) {
+        edge.barrierGroup = b.group || 'primary';
+      }
+    }
+  }
+
+  getEdge(x1, y1, x2, y2) {
+    return this.edges.get(makeEdgeKey(x1, y1, x2, y2)) || null;
+  }
+
+  hasConnection(x1, y1, x2, y2) {
+    if (!this.isNodeInBounds(x1, y1) || !this.isNodeInBounds(x2, y2)) return false;
+    return this.edges.has(makeEdgeKey(x1, y1, x2, y2));
+  }
+
+  getConnectedNeighbors(nx, ny) {
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1]
+    ];
+    const neighbors = [];
+    for (const [dx, dy] of dirs) {
+      const tx = nx + dx;
+      const ty = ny + dy;
+      const edge = this.getEdge(nx, ny, tx, ty);
+      if (edge) {
+        neighbors.push({ x: tx, y: ty, edge });
+      }
+    }
+    return neighbors;
+  }
+
+  hasAnyConnectedEdgeAtNode(nx, ny) {
+    return this.getConnectedNeighbors(nx, ny).length > 0;
+  }
+
   getCell(cx, cy) {
     if (cx < 0 || cx >= this.cols || cy < 0 || cy >= this.rows) return null;
     return this.cells[cy][cx];
@@ -155,8 +255,9 @@ export class Grid {
 
     // Subtle base lattice lines (disconnected background grid)
     ctx.save();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
     ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
     for (let x = 0; x <= this.cols; x++) {
       const sx = this.originX + x * this.cellSize;
       ctx.beginPath();
@@ -171,6 +272,58 @@ export class Grid {
       ctx.lineTo(this.originX + boardW, sy);
       ctx.stroke();
     }
+    ctx.restore();
+
+    // Render connected hyphae network filaments
+    this.renderHyphaeNetwork(ctx);
+  }
+
+  renderHyphaeNetwork(ctx) {
+    ctx.save();
+    ctx.lineCap = 'round';
+
+    // Outer bioluminescent filament glow
+    for (const edge of this.edges.values()) {
+      const p1 = this.nodeToScreen(edge.a.x, edge.a.y);
+      const p2 = this.nodeToScreen(edge.b.x, edge.b.y);
+
+      ctx.strokeStyle = edge.barrierGroup
+        ? 'rgba(148, 163, 184, 0.25)'
+        : 'rgba(34, 211, 238, 0.26)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = edge.barrierGroup
+        ? 'rgba(203, 213, 225, 0.4)'
+        : 'rgba(103, 232, 249, 0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+
+    // Junction nodes
+    for (let y = 0; y <= this.rows; y++) {
+      for (let x = 0; x <= this.cols; x++) {
+        if (!this.hasAnyConnectedEdgeAtNode(x, y)) continue;
+        const pos = this.nodeToScreen(x, y);
+        const isHovered =
+          this.hoveredNode && this.hoveredNode.x === x && this.hoveredNode.y === y;
+
+        ctx.fillStyle = isHovered ? '#67e8f9' : '#0f172a';
+        ctx.strokeStyle = isHovered ? '#ffffff' : 'rgba(34, 211, 238, 0.7)';
+        ctx.lineWidth = isHovered ? 2.4 : 1.5;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, isHovered ? 5.5 : 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
     ctx.restore();
   }
 

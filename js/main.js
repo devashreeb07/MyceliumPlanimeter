@@ -1,4 +1,6 @@
 import { Game } from './game.js';
+import { StorageManager } from './storage.js';
+import { UIManager } from './ui.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('game-canvas');
@@ -8,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const game = new Game(canvas);
+  game.storage = new StorageManager();
+  game.ui = new UIManager(game);
   game.init();
+
   window.__HYPHAE_GAME__ = game;
 });

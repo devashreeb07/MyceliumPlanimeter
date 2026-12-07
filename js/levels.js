@@ -175,6 +175,85 @@ export const LEVELS = [
         pauseDuration: 0.55
       }
     ]
+  },
+  {
+    id: 4,
+    number: 4,
+    title: 'The Chromatic Collapse',
+    difficulty: 'Very Hard',
+    description:
+      'Rapid Red, Amber, and Cyan barrier shifts alternate across opposing channels while swift spores patrol compressed chambers.',
+    cols: 8,
+    rows: 6,
+    startNode: { x: 0, y: 3 },
+    objectives: [
+      { targetArea: 4, label: 'Enclose 4 units before barriers collapse' },
+      { targetArea: 6, label: 'Cross alternating barriers to enclose 6 units' },
+      { targetArea: 5, label: 'Complete the final 5-unit territory enclosure' }
+    ],
+    energy: 48,
+    energyPerMove: 1,
+    energyRewardPerCapture: 6,
+    attempts: 3,
+    timeLimit: 115,
+    barriers: {
+      enabled: true,
+      durations: { CYAN: 3.2, AMBER: 1.4, RED: 2.8 },
+      amberPassable: true,
+      amberExtraEnergy: 2
+    },
+    blockedCells: [
+      [3, 1],
+      [3, 4],
+      [5, 2]
+    ],
+    occupiedCells: [],
+    disconnectedEdges: [
+      [0, 2, 1, 2],
+      [4, 0, 4, 1],
+      [4, 5, 4, 6],
+      [7, 3, 8, 3]
+    ],
+    barrierEdges: [
+      { x1: 2, y1: 0, x2: 3, y2: 0, group: 'primary' },
+      { x1: 2, y1: 3, x2: 3, y2: 3, group: 'primary' },
+      { x1: 5, y1: 1, x2: 6, y2: 1, group: 'primary' },
+      { x1: 4, y1: 2, x2: 4, y2: 3, group: 'secondary' },
+      { x1: 4, y1: 3, x2: 4, y2: 4, group: 'secondary' },
+      { x1: 6, y1: 4, x2: 6, y2: 5, group: 'secondary' }
+    ],
+    spores: [
+      {
+        id: 'l4-move-1',
+        active: true,
+        waypoints: [
+          { x: 1, y: 1 },
+          { x: 1, y: 5 }
+        ],
+        speed: 1.15,
+        pauseDuration: 0.4
+      },
+      {
+        id: 'l4-move-2',
+        active: true,
+        waypoints: [
+          { x: 4, y: 1 },
+          { x: 7, y: 1 }
+        ],
+        speed: 1.1,
+        pauseDuration: 0.4
+      },
+      {
+        id: 'l4-move-3',
+        active: true,
+        waypoints: [
+          { x: 7, y: 5 },
+          { x: 5, y: 5 }
+        ],
+        speed: 1.05,
+        pauseDuration: 0.45
+      }
+    ]
   }
 ];
 

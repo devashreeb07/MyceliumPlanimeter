@@ -104,6 +104,77 @@ export const LEVELS = [
         pauseDuration: 0.5
       }
     ]
+  },
+  {
+    id: 3,
+    number: 3,
+    title: 'The Tangled Mycelium',
+    difficulty: 'Advanced',
+    description:
+      'Navigate branching hyphae networks around solid chitin rock pillars and severed pathways to enclose three sequential territory targets.',
+    cols: 7,
+    rows: 6,
+    startNode: { x: 0, y: 3 },
+    objectives: [
+      { targetArea: 3, label: 'Enclose an exact 3-unit fertile pocket' },
+      { targetArea: 5, label: 'Enclose an exact 5-unit branching territory' },
+      { targetArea: 4, label: 'Enclose a final 4-unit territory without overlap' }
+    ],
+    energy: 50,
+    energyPerMove: 1,
+    energyRewardPerCapture: 7,
+    attempts: 3,
+    timeLimit: 135,
+    barriers: {
+      enabled: true,
+      durations: { CYAN: 4.5, AMBER: 1.8, RED: 3.0 },
+      amberPassable: true,
+      amberExtraEnergy: 1
+    },
+    blockedCells: [
+      [2, 1],
+      [4, 2],
+      [1, 4],
+      [5, 4]
+    ],
+    occupiedCells: [],
+    disconnectedEdges: [
+      [0, 1, 1, 1],
+      [3, 0, 4, 0],
+      [3, 6, 4, 6],
+      [2, 3, 2, 4],
+      [5, 2, 5, 3]
+    ],
+    barrierEdges: [
+      { x1: 3, y1: 1, x2: 3, y2: 2, group: 'primary' },
+      { x1: 3, y1: 3, x2: 4, y2: 3, group: 'primary' },
+      { x1: 4, y1: 4, x2: 4, y2: 5, group: 'primary' },
+      { x1: 2, y1: 5, x2: 3, y2: 5, group: 'primary' }
+    ],
+    spores: [
+      { id: 'l3-static-1', active: true, x: 7, y: 6 },
+      { id: 'l3-static-2', active: true, x: 0, y: 6 },
+      {
+        id: 'l3-move-1',
+        active: true,
+        waypoints: [
+          { x: 1, y: 3 },
+          { x: 4, y: 3 }
+        ],
+        speed: 0.9,
+        pauseDuration: 0.55
+      },
+      {
+        id: 'l3-move-2',
+        active: true,
+        waypoints: [
+          { x: 6, y: 1 },
+          { x: 6, y: 5 }
+        ],
+        speed: 0.95,
+        pauseDuration: 0.55
+      }
+    ]
   }
 ];
 

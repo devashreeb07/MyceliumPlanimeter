@@ -1,5 +1,6 @@
 import { Game } from './game.js';
 import { StorageManager } from './storage.js';
+import { AudioManager } from './audio.js';
 import { UIManager } from './ui.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const game = new Game(canvas);
   game.storage = new StorageManager();
+  game.audio = new AudioManager(game.storage.data.soundEnabled);
   game.ui = new UIManager(game);
   game.init();
 

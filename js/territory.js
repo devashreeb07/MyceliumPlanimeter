@@ -1,7 +1,42 @@
+import { CELL_STATE } from './grid.js';
+
+/**
+ * Compute exact polygon area using the discrete Green's Theorem (Shoelace formula).
+ */
+export function computePolygonArea(cycle) {
+  if (!cycle || cycle.length < 4) return 0;
+  let sum = 0;
+  for (let i = 0; i < cycle.length; i++) {
+    const curr = cycle[i];
+    const next = cycle[(i + 1) % cycle.length];
+    sum += curr.x * next.y - next.x * curr.y;
+  }
+  return Math.abs(sum) * 0.5;
+}
+
+/**
+ * Exact even-odd ray-casting point-in-polygon check.
+ * Cell centers sit at half-integers (cx + 0.5, cy + 0.5), avoiding integer vertices/edges.
+ */
+export function isPointInPolygon(px, py, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i].x;
+    const yi = polygon[i].y;
+    const xj = polygon[j].x;
+    const yj = polygon[j].y;
+
+    const intersect =
+      yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
 /**
  * Territory Tracing & Planimeter Area Engine
  * Manages boundary trace paths, anchor points, backtracking, closed-loop detection,
- * and visual rendering of active traces.
+ * exact area calculation, and visual rendering of active traces.
  */
 export class TerritoryManager {
   constructor() {
@@ -74,6 +109,114 @@ export class TerritoryManager {
    */
   isNodeOnActiveTrace(nx, ny) {
     return this.path.some((p) => p.x === nx && p.y === ny);
+  }
+
+  /**
+   * Enumerate all grid cells enclosed inside a closed vertex cycle.
+   */
+  getEnclosedCells(cycle, grid) {
+    const enclosed = [];
+    const safeCells = [];
+    const blockedCells = [];
+    const occupiedCells = [];
+    const capturedCells = [];
+
+    for (let y = 0; y < grid.rows; y++) {
+      for (let x = 0; x < grid.cols; x++) {
+        if (isPointInPolygon(x + 0.5, y + 0.5, cycle)) {
+          const cell = grid.getCell(x, y);
+          enclosed.push(cell);
+          if (cell.state === CELL_STATE.BLOCKED) blockedCells.push(cell);
+          else if (cell.state === CELL_STATE.OCCUPIED) occupiedCells.push(cell);
+          else if (cell.state === CELL_STATE.CAPTURED) capturedCells.push(cell);
+          else safeCells.push(cell);
+        }
+      }
+    }
+
+    return { enclosed, safeCells, blockedCells, occupiedCells, capturedCells };
+  }
+
+  /**
+   * Evaluate a closed boundary cycle against grid constraints and exact targetArea.
+   */
+  evaluateEnclosure(cycle, grid, targetArea) {
+    const polygonArea = computePolygonArea(cycle);
+    if (polygonArea <= 0) {
+      return { valid: false, reason: 'DEGENERATE_LOOP', area: 0, targetArea };
+    }
+
+    const { enclosed, safeCells, blockedCells, occupiedCells, capturedCells } =
+      this.getEnclosedCells(cycle, grid);
+
+    if (enclosed.length === 0 || enclosed.length !== polygonArea) {
+      return { valid: false, reason: 'INVALID_BOUNDARY', area: 0, targetArea };
+    }
+
+    if (blockedCells.length > 0) {
+      return {
+        valid: false,
+        reason: 'CONTAINS_BLOCKED',
+        area: safeCells.length,
+        targetArea
+      };
+    }
+
+    if (occupiedCells.length > 0) {
+      return {
+        valid: false,
+        reason: 'CONTAINS_SPORE_CELL',
+        area: safeCells.length,
+        targetArea
+      };
+    }
+
+    if (capturedCells.length > 0) {
+      return {
+        valid: false,
+        reason: 'ALREADY_CAPTURED',
+        area: safeCells.length,
+        targetArea
+      };
+    }
+
+    const area = safeCells.length;
+    let cx = 0;
+    let cy = 0;
+    for (const c of safeCells) {
+      cx += c.x + 0.5;
+      cy += c.y + 0.5;
+    }
+    const centroid = {
+      x: cx / Math.max(1, safeCells.length),
+      y: cy / Math.max(1, safeCells.length)
+    };
+
+    if (area !== targetArea) {
+      return {
+        valid: false,
+        reason: 'AREA_MISMATCH',
+        area,
+        targetArea,
+        centroid
+      };
+    }
+
+    return {
+      valid: true,
+      area,
+      cells: safeCells,
+      centroid
+    };
+  }
+
+  commitCapture(cells, grid) {
+    this.captureCount += 1;
+    for (const c of cells) {
+      grid.setCellState(c.x, c.y, CELL_STATE.CAPTURED, {
+        captureOrder: this.captureCount
+      });
+    }
   }
 
   update(dt) {

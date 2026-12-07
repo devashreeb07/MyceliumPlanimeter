@@ -6,6 +6,7 @@ import { BarrierSystem } from './barriers.js';
 import { ObstacleSystem } from './obstacles.js';
 import { CollisionSystem } from './collision.js';
 import { Controls } from './controls.js';
+import { ScoringSystem } from './scoring.js';
 import { getLevelConfig, applyLevelToGrid } from './levels.js';
 
 export const GAME_STATES = Object.freeze({
@@ -61,11 +62,12 @@ export class Game {
     this.mistakes = 0;
     this.failureReason = '';
     this.tutorialBannerText = '';
+    this.lastScoreBreakdown = null;
 
     // External managers wired in later commits
     this.ui = null;
     this.audio = null;
-    this.scoring = null;
+    this.scoring = new ScoringSystem();
     this.storage = null;
 
     this.boundResize = () => this.resizeCanvas();
@@ -337,7 +339,7 @@ export class Game {
 
   handleLevelComplete() {
     if (this.scoring) {
-      this.levelScore = this.scoring.finalizeLevelScore({
+      this.lastScoreBreakdown = this.scoring.computeBreakdown({
         baseScore: this.levelScore,
         energy: this.energy,
         attempts: this.attempts,
@@ -345,6 +347,7 @@ export class Game {
         mistakes: this.mistakes,
         levelNumber: this.currentLevelId
       });
+      this.levelScore = this.lastScoreBreakdown.total;
     }
 
     if (this.storage) {

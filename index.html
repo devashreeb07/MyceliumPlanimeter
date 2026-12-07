@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyphae: The Underground Territory</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div id="app" class="game-shell">
+    <!-- Persistent Canvas Layer -->
+    <div id="canvas-stage" class="canvas-stage">
+      <canvas id="game-canvas" aria-label="Hyphae: The Underground Territory game board"></canvas>
+      <!-- Transient Toast / Feedback Banner -->
+      <div id="hud-toast" class="hud-toast hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Gameplay HUD (Visible in PLAYING / PAUSED) -->
+    <header id="gameplay-hud" class="gameplay-hud hidden" aria-label="Game HUD">
+      <div class="hud-group hud-left">
+        <div class="hud-chip">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value accent-cyan">0</span>
+        </div>
+        <div class="hud-chip hud-objective-chip">
+          <span class="hud-label">OBJECTIVE</span>
+          <span id="hud-objective" class="hud-value">Enclose 4 units</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-chip">
+          <span class="hud-label">TARGET AREA</span>
+          <span id="hud-target-area" class="hud-value accent-cyan">4</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">CAPTURED</span>
+          <span id="hud-captured-area" class="hud-value accent-emerald">0 / 10</span>
+        </div>
+        <div class="hud-chip hud-energy-chip">
+          <span class="hud-label">ENERGY</span>
+          <div class="energy-bar-wrap">
+            <div id="hud-energy-bar" class="energy-bar-fill" style="width: 100%"></div>
+          </div>
+          <span id="hud-energy-text" class="hud-subvalue">40 / 40</span>
+        </div>
+        <div class="hud-chip">
+          <span class="hud-label">ATTEMPTS</span>
+          <span id="hud-attempts" class="hud-value accent-amber">5</span>
+        </div>
+        <div class="hud-chip" id="hud-timer-chip">
+          <span class="hud-label">TIMER</span>
+          <span id="hud-timer" class="hud-value">--</span>
+        </div>
+        <div class="hud-chip hud-barrier-chip">
+          <span class="hud-label">BARRIER PHASE</span>
+          <div class="barrier-status-row">
+            <span id="hud-barrier-badge" class="barrier-badge phase-cyan">CYAN</span>
+            <div class="barrier-bar-wrap">
+              <div id="hud-barrier-bar" class="barrier-bar-fill phase-cyan" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btn-trace-toggle" class="hud-btn hud-btn-primary" type="button" title="Drop or Lift Planimeter Anchor (Space)">
+          Anchor Trace
+        </button>
+        <button id="btn-hud-sound" class="hud-btn" type="button" title="Toggle Sound">Sound: ON</button>
+        <button id="btn-hud-restart" class="hud-btn" type="button" title="Restart Level (R)">Restart</button>
+        <button id="btn-hud-pause" class="hud-btn" type="button" title="Pause Game (Esc)">Pause</button>
+      </div>
+    </header>
+
+    <!-- Bottom Control Hint Strip during gameplay -->
+    <footer id="hud-footer" class="hud-footer hidden">
+      <div class="footer-hint">
+        <span class="keycap">WASD</span> / <span class="keycap">Arrows</span> Move
+        <span class="sep">|</span>
+        <span class="keycap">Space</span> Anchor / Cancel Trace
+        <span class="sep">|</span>
+        <span class="keycap">Click</span> Connected Node
+        <span class="sep">|</span>
+        <span class="keycap">R</span> Restart
+        <span class="sep">|</span>
+        <span class="keycap">Esc</span> Pause
+      </div>
+      <div id="hud-mode-status" class="footer-status">Mode: Navigating</div>
+    </footer>
+
+    <!-- MAIN MENU SCREEN -->
+    <section id="screen-menu" class="overlay-screen active" aria-labelledby="game-title">
+      <div class="panel menu-panel">
+        <div class="eyebrow">SUBTERRANEAN PLANIMETER STRATEGY</div>
+        <h1 id="game-title" class="game-title">HYPHAE</h1>
+        <p class="game-subtitle">The Underground Territory</p>
+        <p class="menu-tagline">
+          Guide the bioluminescent boundary wheel across fungal filaments, trace closed loops of exact area,
+          time chromatic barrier phases, and evade dormant spore dead-ends.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg" type="button">Play Expedition</button>
+          <button id="btn-level-select" class="btn btn-secondary" type="button">Select Grove (Levels)</button>
+          <button id="btn-tutorial" class="btn btn-secondary" type="button">How to Play &amp; Controls</button>
+          <button id="btn-about" class="btn btn-ghost" type="button">About the Game</button>
+          <button id="btn-menu-sound" class="btn btn-ghost" type="button">Sound Effects: ON</button>
+        </div>
+
+        <div class="menu-stats-bar">
+          <span>Total Score: <strong id="menu-total-score">0</strong></span>
+          <span>Groves Cleared: <strong id="menu-levels-cleared">0 / 5</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screen-level-select" class="overlay-screen" aria-label="Level Selection">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">SUBTERRANEAN GROVES</div>
+            <h2>Select Territory Stage</h2>
+          </div>
+          <div class="panel-header-actions">
+            <button id="btn-reset-progress" class="btn btn-danger-outline btn-sm" type="button">Reset Progress</button>
+            <button id="btn-levels-back" class="btn btn-ghost btn-sm" type="button">Back to Menu</button>
+          </div>
+        </div>
+        <div id="level-grid" class="level-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- TUTORIAL / INSTRUCTIONS SCREEN -->
+    <section id="screen-tutorial" class="overlay-screen" aria-label="How to Play">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">FIELD MANUAL</div>
+            <h2>Planimeter Tracing Guide</h2>
+          </div>
+          <button id="btn-tutorial-back" class="btn btn-ghost btn-sm" type="button">Back</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. Navigate &amp; Anchor</h3>
+            <p>Move your boundary wheel along glowing cyan hyphae filaments using <strong>WASD</strong>, <strong>Arrow Keys</strong>, or by <strong>clicking</strong> adjacent connected nodes. Press <strong>Space</strong> (or click the wheel / Anchor button) to drop your anchor and begin tracing.</p>
+          </div>
+          <div class="guide-card">
+            <h3>2. Trace Exact Area</h3>
+            <p>Form a closed loop returning to your anchor (or any earlier node in your trail) to enclose grid cells. Each 1×1 cell equals <strong>1 area unit</strong>. Match the exact <strong>Target Area</strong> shown in the HUD! Stepping back one node undoes your last edge.</p>
+          </div>
+          <div class="guide-card">
+            <h3>3. Chromatic Barriers</h3>
+            <p><strong class="text-cyan">CYAN</strong> paths are safe to cross. <strong class="text-amber">AMBER</strong> warns of an imminent shift and drains extra energy. <strong class="text-red">RED</strong> barriers are lethal—crossing them ruptures your trace and costs an attempt.</p>
+          </div>
+          <div class="guide-card">
+            <h3>4. Spores &amp; Resources</h3>
+            <p>Avoid <strong>Dormant Spore Dead-Ends</strong> and blocked chitin rock cells. Already-captured cells cannot be counted twice. Manage your <strong>Energy</strong>, <strong>Attempts</strong>, and <strong>Timer</strong> carefully to unlock all five subterranean groves.</p>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button id="btn-tutorial-play" class="btn btn-primary" type="button">Start Level 1 Tutorial</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SCREEN -->
+    <section id="screen-about" class="overlay-screen" aria-label="About Hyphae">
+      <div class="panel">
+        <div class="eyebrow">ECOSYSTEM ARCHIVE</div>
+        <h2>About Hyphae: The Underground Territory</h2>
+        <p class="about-copy">
+          <strong>Hyphae: The Underground Territory</strong> is a 2D HTML5 Canvas resource-management and
+          geometric territory-tracing puzzle game. Inspired by mechanical planimeters and subterranean fungal
+          networks, every loop you trace computes genuine enclosed polygon area using discrete Green's Theorem
+          (Shoelace formula) and grid-cell containment verification.
+        </p>
+        <p class="about-copy">
+          Built with zero external frameworks using modular ES6 JavaScript, HTML5 Canvas 2D, CSS3, and procedural
+          Web Audio synthesis.
+        </p>
+        <div class="panel-footer">
+          <button id="btn-about-back" class="btn btn-primary" type="button">Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MENU -->
+    <section id="screen-pause" class="overlay-screen" aria-label="Game Paused">
+      <div class="panel compact-panel">
+        <div class="eyebrow">EXPEDITION SUSPENDED</div>
+        <h2>Game Paused</h2>
+        <div class="menu-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Resume (Esc)</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level (R)</button>
+          <button id="btn-pause-sound" class="btn btn-ghost" type="button">Sound Effects: ON</button>
+          <button id="btn-pause-levels" class="btn btn-ghost" type="button">Level Select</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL COMPLETE SCREEN -->
+    <section id="screen-level-complete" class="overlay-screen" aria-label="Level Complete">
+      <div class="panel">
+        <div class="eyebrow accent-emerald">TERRITORY HARMONIZED</div>
+        <h2 id="lc-title">Grove Complete</h2>
+        <p id="lc-subtitle" class="menu-tagline">All target territories enclosed accurately.</p>
+        <div id="lc-stats" class="stats-summary"></div>
+        <div class="panel-footer row-actions">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Next Grove (Enter)</button>
+          <button id="btn-lc-replay" class="btn btn-secondary" type="button">Replay</button>
+          <button id="btn-lc-levels" class="btn btn-ghost" type="button">Level Select</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME OVER SCREEN -->
+    <section id="screen-game-over" class="overlay-screen" aria-label="Game Over">
+      <div class="panel">
+        <div class="eyebrow accent-red">HYPHAL RUPTURE</div>
+        <h2>Expedition Failed</h2>
+        <p id="go-reason" class="menu-tagline">Your boundary wheel lost stability.</p>
+        <div id="go-stats" class="stats-summary"></div>
+        <div class="panel-footer row-actions">
+          <button id="btn-go-retry" class="btn btn-primary" type="button">Retry Grove (R)</button>
+          <button id="btn-go-levels" class="btn btn-secondary" type="button">Level Select</button>
+          <button id="btn-go-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL VICTORY SCREEN -->
+    <section id="screen-game-complete" class="overlay-screen" aria-label="Final Victory">
+      <div class="panel wide-panel">
+        <div class="eyebrow accent-cyan">MYCELIAL SOVEREIGNTY ACHIEVED</div>
+        <h2>Heart of the Grove Conquered!</h2>
+        <p class="menu-tagline">
+          You mastered all five subterranean fungal groves, enclosing every target territory under chromatic pressure.
+        </p>
+        <div id="gc-stats" class="stats-summary"></div>
+        <div class="panel-footer row-actions">
+          <button id="btn-gc-replay" class="btn btn-primary" type="button">Play Again</button>
+          <button id="btn-gc-levels" class="btn btn-secondary" type="button">Level Select</button>
+          <button id="btn-gc-menu" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

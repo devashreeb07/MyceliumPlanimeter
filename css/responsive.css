@@ -1,0 +1,27 @@
+/* Responsive overrides — refined further in Phase 12/13 */
+@media (max-width: 900px) {
+  .gameplay-hud {
+    padding: 8px 10px;
+  }
+
+  .hud-chip {
+    min-width: 60px;
+    padding: 4px 8px;
+  }
+
+  .hud-objective-chip {
+    min-width: 130px;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: 20px 16px;
+  }
+
+  .hud-footer {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+}
